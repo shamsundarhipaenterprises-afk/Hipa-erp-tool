@@ -266,9 +266,10 @@ def picture(employees, start, end):
                 statuses.append(LEAVE)
             if any(lr.type == LeaveRequest.Type.PERMISSION for lr in day_leaves):
                 statuses.append(PERMISSION)
+            is_active = emp.status == Employee.Status.ACTIVE and (emp.user_id is None or emp.user.is_active)
             if holiday:
                 statuses.append(holiday)
-            elif not statuses and d <= finished and emp.status == Employee.Status.ACTIVE:
+            elif not statuses and d <= finished and is_active:
                 statuses.append(ABSENT)
             per_day[d] = {"statuses": statuses, "record": rec, "leaves": day_leaves,
                           "holiday": sched.holidays.get(d), "figures": figures(rec, day_leaves, sched, d)}

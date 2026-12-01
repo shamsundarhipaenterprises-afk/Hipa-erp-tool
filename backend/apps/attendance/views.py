@@ -719,7 +719,7 @@ class ReportView(AttendanceView):
             raise ValidationError({"date_to": ["The end date can't be before the start date."]})
         if kind != "leave" and (end - start).days >= MAX_REPORT_DAYS:
             raise ValidationError({"date_to": [f"Choose at most {MAX_REPORT_DAYS} days."]})
-        employees = Employee.objects.all()  # deleted employees still appear for the days they worked
+        employees = Employee.objects.select_related("user").all()  # deleted employees still appear for the days they worked
         emp_id = self.int_param("employee")
         if kind == "employee" and not emp_id:
             raise ValidationError({"employee": ["Choose an employee."]})
@@ -887,7 +887,9 @@ class DashboardView(AttendanceView):
         st = self.param("status") or None
         if st and st not in DAY_LABELS:
             raise ValidationError({"status": ["Unknown status."]})
-        employees = current_employees().filter(status=Employee.Status.ACTIVE)
+        employees = (current_employees().select_related("user")
+                     .filter(status=Employee.Status.ACTIVE)
+                     .filter(Q(user__isnull=True) | Q(user__is_active=True)))
         emp_id = self.int_param("employee")
         if emp_id:
             employees = employees.filter(pk=emp_id)

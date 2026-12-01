@@ -606,6 +606,15 @@ class DashboardTests(AttendanceBase):
         res = self.board()
         self.assertEqual((res.data["count"], res.data["summary"]["total_active"]), (0, 0))
 
+    def test_inactive_user_excluded_from_dashboard(self):
+        c = Employee.objects.get(employee_code="TEST-C")
+        c.user.is_active = False
+        c.user.save(update_fields=["is_active"])
+        res = self.board()
+        codes = [r["employee"]["employee_code"] for r in res.data["results"]]
+        self.assertNotIn("TEST-C", codes)
+        self.assertEqual((res.data["summary"]["total_active"], res.data["summary"]["absent"]), (4, 0))
+
 
 class FakeResponse:
     def __init__(self, body):
