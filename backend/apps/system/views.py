@@ -212,7 +212,10 @@ class UserDetailView(SettingsView):
                 changes.append("attendance permissions: " + (", ".join(attendance_perms.LABELS[c] for c in wanted) or "none"))
         user.save()
         if status_changed:
-            Employee.objects.filter(user=user, deleted_at__isnull=True).update(
+            match = Q(user=user)
+            if user.email:
+                match |= Q(user__isnull=True, email__iexact=user.email)
+            Employee.objects.filter(deleted_at__isnull=True).filter(match).update(
                 status=Employee.Status.ACTIVE if user.is_active else Employee.Status.INACTIVE
             )
         if changes:

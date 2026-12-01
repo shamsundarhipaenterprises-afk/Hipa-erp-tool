@@ -6,7 +6,9 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from rest_framework.exceptions import ValidationError
 
 from . import location, window
@@ -24,6 +26,21 @@ DAY_LABELS = {PRESENT: "Present", NOT_CHECKED_OUT: "Not checked out", ABSENT: "A
 
 def current_employees():
     return Employee.objects.filter(deleted_at__isnull=True)
+
+
+def active_attendance_employees():
+    """Active current employees, excluding any whose linked or email-matching portal user is inactive."""
+    User = get_user_model()
+    inactive_emails = list(User.objects.filter(is_active=False).exclude(email="").values_list("email", flat=True))
+    qs = (current_employees().select_related("user")
+          .filter(status=Employee.Status.ACTIVE)
+          .filter(Q(user__isnull=True) | Q(user__is_active=True)))
+    if inactive_emails:
+        email_q = Q()
+        for em in inactive_emails:
+            email_q |= Q(email__iexact=em)
+        qs = qs.exclude(Q(user__isnull=True) & email_q)
+    return qs
 
 
 def employee_of(user, lock=False):

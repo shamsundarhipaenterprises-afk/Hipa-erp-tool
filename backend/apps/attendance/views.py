@@ -28,7 +28,8 @@ from services.exporters import MIME, export
 from . import permissions as perms
 from . import location, reports, services, window
 from .models import WEEKDAYS, AttendanceRecord, AttendanceSettings, Employee, EmployeeFile, LeaveRequest, OfficeHoliday
-from .services import (ABSENT, DAY_LABELS, LEAVE, OFFICE_HOLIDAY, approved_permissions, current_employees, duration_label,
+from .services import (ABSENT, DAY_LABELS, LEAVE, OFFICE_HOLIDAY, active_attendance_employees, approved_permissions,
+                       current_employees, duration_label,
                        employee_of, figures, record_status, schedule_for)
 
 LS = LeaveRequest.Status
@@ -331,9 +332,7 @@ class OptionsView(AttendanceView):
         data["can_delete"] = has_any_role(user, ["admin"])
         if data["can_enter_attendance"] or any(flags[c] for c in ("view_all", "employee_view", "employee_manage", "leave_view",
                                                                     "calendar_view", "report_view")):
-            active_emps = (current_employees().filter(status=Employee.Status.ACTIVE)
-                           .filter(Q(user__isnull=True) | Q(user__is_active=True)))
-            data["employees"] = [employee_brief(e) for e in active_emps]
+            data["employees"] = [employee_brief(e) for e in active_attendance_employees()]
         if flags["employee_manage"]:
             linked = current_employees().exclude(user=None).values_list("user_id", flat=True)
             data["users"] = [{"id": u.id, "name": u.name or u.username, "email": u.email}
@@ -893,9 +892,7 @@ class DashboardView(AttendanceView):
         st = self.param("status") or None
         if st and st not in DAY_LABELS:
             raise ValidationError({"status": ["Unknown status."]})
-        employees = (current_employees().select_related("user")
-                     .filter(status=Employee.Status.ACTIVE)
-                     .filter(Q(user__isnull=True) | Q(user__is_active=True)))
+        employees = active_attendance_employees()
         emp_id = self.int_param("employee")
         if emp_id:
             employees = employees.filter(pk=emp_id)
