@@ -51,9 +51,10 @@ def employee_brief(e):
 
 def employee_row(e, contacts=True):
     """contacts=False (people who may only view employees): no e-mail or phone number."""
+    effective_status = Employee.Status.INACTIVE if (e.user_id and not e.user.is_active) else e.status
     return {**employee_brief(e), "designation": e.designation or None,
             "email": (e.email or None) if contacts else None, "phone": (e.phone or None) if contacts else None,
-            "joining_date": e.joining_date, "status": e.get_status_display(), "status_value": e.status,
+            "joining_date": e.joining_date, "status": Employee.Status(effective_status).label, "status_value": effective_status,
             "user": {"id": e.user_id, "name": e.user.name or e.user.username, "email": e.user.email if contacts else None}
             if e.user_id else None}
 
@@ -330,7 +331,9 @@ class OptionsView(AttendanceView):
         data["can_delete"] = has_any_role(user, ["admin"])
         if data["can_enter_attendance"] or any(flags[c] for c in ("view_all", "employee_view", "employee_manage", "leave_view",
                                                                     "calendar_view", "report_view")):
-            data["employees"] = [employee_brief(e) for e in current_employees()]
+            active_emps = (current_employees().filter(status=Employee.Status.ACTIVE)
+                           .filter(Q(user__isnull=True) | Q(user__is_active=True)))
+            data["employees"] = [employee_brief(e) for e in active_emps]
         if flags["employee_manage"]:
             linked = current_employees().exclude(user=None).values_list("user_id", flat=True)
             data["users"] = [{"id": u.id, "name": u.name or u.username, "email": u.email}
@@ -387,7 +390,10 @@ class EmployeesView(AttendanceView):
         if st:
             if st not in Employee.Status.values:
                 raise ValidationError({"status": ["Use active or inactive."]})
-            qs = qs.filter(status=st)
+            if st == Employee.Status.ACTIVE:
+                qs = qs.filter(status=Employee.Status.ACTIVE).filter(Q(user__isnull=True) | Q(user__is_active=True))
+            else:
+                qs = qs.filter(Q(status=Employee.Status.INACTIVE) | Q(user__is_active=False))
         if self.param("department"):
             qs = qs.filter(department__iexact=self.param("department"))
         return self.paginated(qs, lambda e: employee_row(e, contacts))

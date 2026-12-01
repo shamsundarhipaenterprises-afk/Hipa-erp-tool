@@ -199,7 +199,8 @@ class UserDetailView(SettingsView):
             after = [] if user.role == Role.ATTENDANCE else [r for r in dict.fromkeys(v["extra_roles"]) if r not in (Role.ADMIN, user.role)]
             if sorted(after) != sorted(before):
                 changes.append("extra roles: " + (", ".join(Role(r).label for r in after) or "none"))
-        if "status" in v and (v["status"] == "active") != user.is_active:
+        status_changed = "status" in v and (v["status"] == "active") != user.is_active
+        if status_changed:
             user.is_active = v["status"] == "active"
             changes.append("activated" if user.is_active else "deactivated")
         if "attendance_permissions" in v and user.effective_role != Role.ADMIN:  # a Super Admin always has all
@@ -210,6 +211,10 @@ class UserDetailView(SettingsView):
                 attendance_perms.set_granted(user, wanted)
                 changes.append("attendance permissions: " + (", ".join(attendance_perms.LABELS[c] for c in wanted) or "none"))
         user.save()
+        if status_changed:
+            Employee.objects.filter(user=user, deleted_at__isnull=True).update(
+                status=Employee.Status.ACTIVE if user.is_active else Employee.Status.INACTIVE
+            )
         if changes:
             audit.record(request, f"Updated user ({', '.join(changes)})"[:200], user.email)
         return Response(s.UserRowSerializer(user).data)
