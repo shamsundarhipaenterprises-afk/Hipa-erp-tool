@@ -1,0 +1,241 @@
+/* ==========================================================================
+   Temporary Christmas Winter Wonderland Theme (Non-invasive Decorative Layer)
+   All decorative elements use pointer-events: none and never alter ERP layout.
+   ========================================================================== */
+
+.xmas-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 90% 45% at 50% -8%, rgba(186, 230, 253, 0.24), transparent 65%),
+    radial-gradient(circle at 12% 88%, rgba(219, 234, 254, 0.22), transparent 42%),
+    radial-gradient(circle at 90% 85%, rgba(224, 242, 254, 0.2), transparent 40%);
+}
+
+.xmas-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* Subtle twinkling Christmas stars */
+.xmas-stars {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 180px;
+}
+
+.xmas-star {
+  position: absolute;
+  color: #f59e0b;
+  opacity: 0.45;
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.55));
+  animation: xmas-twinkle 4.2s ease-in-out infinite;
+}
+
+.xmas-star--ice {
+  color: #bae6fd;
+  filter: drop-shadow(0 0 6px rgba(186, 230, 253, 0.7));
+}
+
+.xmas-star--1 { top: 82px; left: 18%; animation-delay: 0s; }
+.xmas-star--2 { top: 108px; left: 36%; animation-delay: 1.1s; }
+.xmas-star--3 { top: 76px; right: 24%; animation-delay: 0.6s; }
+.xmas-star--4 { top: 122px; right: 10%; animation-delay: 1.9s; }
+.xmas-star--5 { top: 92px; right: 44%; animation-delay: 2.5s; }
+
+/* Minimal snow-covered pine tree silhouettes in empty background corners */
+.xmas-trees {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 34px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 18px;
+}
+
+.xmas-tree {
+  width: 96px;
+  height: 112px;
+  opacity: 0.16;
+  filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.08));
+}
+
+.xmas-tree--left {
+  margin-left: calc(var(--sidebar-w, 252px) + 6px);
+}
+
+/* Small tasteful "Merry Christmas" badge */
+.xmas-greeting {
+  position: fixed;
+  right: 18px;
+  bottom: 48px;
+  z-index: 28;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(186, 230, 253, 0.9);
+  box-shadow:
+    0 4px 14px rgba(15, 23, 42, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #14532d;
+}
+
+.xmas-greeting__star {
+  color: #d97706;
+  display: inline-flex;
+  filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.5));
+}
+
+/* ==========================================================================
+   Navbar Snow, Icicles & Festive Lights
+   ========================================================================== */
+
+.xmas-navbar {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.xmas-navbar__lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 0 24px;
+  overflow: hidden;
+}
+
+.xmas-bulb {
+  width: 6px;
+  height: 6px;
+  margin-top: 2px;
+  border-radius: 50%;
+  opacity: 0.85;
+  animation: xmas-bulb-glow 3.2s ease-in-out infinite;
+}
+
+.xmas-bulb--gold {
+  background: #fbbf24;
+  box-shadow: 0 0 8px 2px rgba(251, 191, 36, 0.55);
+}
+
+.xmas-bulb--ice {
+  background: #7dd3fc;
+  box-shadow: 0 0 8px 2px rgba(125, 211, 252, 0.55);
+  animation-delay: 0.8s;
+}
+
+.xmas-bulb--green {
+  background: #34d399;
+  box-shadow: 0 0 8px 2px rgba(52, 211, 153, 0.5);
+  animation-delay: 1.6s;
+}
+
+.xmas-bulb--warm {
+  background: #fef3c7;
+  box-shadow: 0 0 8px 2px rgba(254, 243, 199, 0.65);
+  animation-delay: 2.3s;
+}
+
+/* White snow-covered layer along the bottom edge of the navbar */
+.xmas-navbar__snow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 11px;
+  background-repeat: repeat-x;
+  background-size: 240px 11px;
+  background-position: left bottom;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 11' preserveAspectRatio='none'%3E%3Cpath d='M0,11 L0,6 C18,2 34,8 54,5 C74,2 92,8 114,4 C136,1 154,7 176,5 C198,2 218,7 240,5 L240,11 Z' fill='%23ffffff' fill-opacity='0.96'/%3E%3Cpath d='M0,6 C18,2 34,8 54,5 C74,2 92,8 114,4 C136,1 154,7 176,5 C198,2 218,7 240,5' fill='none' stroke='%23bae6fd' stroke-width='1' stroke-opacity='0.85'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 1px 2px rgba(148, 163, 184, 0.25));
+}
+
+/* Subtle hanging icicles below the navbar bottom edge */
+.xmas-navbar__icicles {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14px;
+  background-repeat: repeat-x;
+  background-size: 220px 14px;
+  background-position: left top;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 14'%3E%3Cpath d='M8,0 L12,11 L16,0 Z M34,0 L36.5,7 L39,0 Z M62,0 L65.5,13 L69,0 Z M96,0 L98,6 L100,0 Z M128,0 L131.5,10 L135,0 Z M164,0 L166.5,8 L169,0 Z M194,0 L197.5,12 L201,0 Z' fill='%23e0f2fe' fill-opacity='0.82' stroke='%23bae6fd' stroke-width='0.6' stroke-opacity='0.75'/%3E%3C/svg%3E");
+  opacity: 0.85;
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes xmas-bulb-glow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .xmas-tree--left {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .xmas-trees,
+  .xmas-greeting {
+    display: none;
+  }
+
+  .xmas-navbar__icicles {
+    height: 10px;
+    background-size: 180px 10px;
+  }
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .xmas-star,
+  .xmas-bulb {
+    animation: none !important;
+    opacity: 0.6;
+  }
+
+  .xmas-snow-canvas {
+    display: none;
+  }
+}

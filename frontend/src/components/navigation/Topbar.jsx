@@ -2,6 +2,7 @@ import { Menu, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import ScriptTagline from '../common/ScriptTagline'
+import NavbarSnow from '../christmas/NavbarSnow'
 import NotificationsMenu from './NotificationsMenu'
 import UserMenu from './UserMenu'
 
@@ -59,6 +60,7 @@ export default function Topbar({ onMenu, menuOpen = false, menuControls }) {
 
   return (
     <header className="topbar">
+      <NavbarSnow />
       <button
         className="icon-btn topbar__menu"
         onClick={onMenu}
