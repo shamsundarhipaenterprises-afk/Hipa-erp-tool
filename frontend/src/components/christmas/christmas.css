@@ -216,9 +216,36 @@
 }
 
 @media (max-width: 640px) {
-  .xmas-trees,
-  .xmas-greeting {
+  .xmas-trees {
     display: none;
+  }
+
+  .xmas-greeting {
+    right: 12px;
+    bottom: 12px;
+    padding: 4px 10px;
+    gap: 5px;
+    font-size: 11px;
+    opacity: 0.92;
+  }
+
+  .xmas-star {
+    opacity: 0.55;
+  }
+
+  .xmas-star--1 { top: 76px; left: 10%; }
+  .xmas-star--2 { top: 96px; left: 32%; }
+  .xmas-star--3 { top: 74px; right: 18%; }
+  .xmas-star--4 { top: 108px; right: 8%; }
+  .xmas-star--5 { top: 86px; right: 46%; }
+
+  .xmas-navbar__lights {
+    padding: 0 10px;
+  }
+
+  .xmas-bulb {
+    width: 5px;
+    height: 5px;
   }
 
   .xmas-navbar__icicles {
