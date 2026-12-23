@@ -254,12 +254,179 @@
   }
 }
 
+/* ==========================================================================
+   Snow-Filled Check-In / Check-Out Button
+   ========================================================================== */
+
+.xmas-btn-snow {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 4px 14px rgba(186, 230, 253, 0.45),
+    inset 0 2px 6px rgba(255, 255, 255, 0.35);
+}
+
+.xmas-btn-snow::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 9px;
+  pointer-events: none;
+  background-repeat: repeat-x;
+  background-size: 140px 9px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 9' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L140,0 L140,4 C122,8 106,2 88,6 C70,9 52,3 34,6 C18,8 8,3 0,5 Z' fill='%23ffffff' fill-opacity='0.92'/%3E%3C/svg%3E");
+}
+
+.xmas-btn-snow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle 1.5px at 14% 62%, rgba(255, 255, 255, 0.72) 99%, transparent 100%),
+    radial-gradient(circle 1px at 32% 38%, rgba(255, 255, 255, 0.65) 99%, transparent 100%),
+    radial-gradient(circle 1.8px at 54% 72%, rgba(255, 255, 255, 0.65) 99%, transparent 100%),
+    radial-gradient(circle 1.2px at 76% 44%, rgba(255, 255, 255, 0.7) 99%, transparent 100%),
+    radial-gradient(circle 1.5px at 90% 68%, rgba(255, 255, 255, 0.75) 99%, transparent 100%);
+}
+
+/* ==========================================================================
+   Check-In / Check-Out Gift Burst "Merry Christmas" Pop-up
+   ========================================================================== */
+
+.xmas-celebration-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.22);
+  backdrop-filter: blur(2px);
+  animation: xmas-backdrop-fade 2.8s ease forwards;
+}
+
+.xmas-celebration {
+  position: relative;
+  width: min(340px, 100%);
+  padding: 28px 24px 22px;
+  border-radius: 18px;
+  text-align: center;
+  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+  border: 1.5px solid #bae6fd;
+  box-shadow:
+    0 20px 50px rgba(15, 23, 42, 0.22),
+    0 0 28px rgba(186, 230, 253, 0.6);
+  animation: xmas-card-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.xmas-celebration__snowcap {
+  position: absolute;
+  top: -1px;
+  left: 12px;
+  right: 12px;
+  height: 10px;
+  pointer-events: none;
+  background-repeat: repeat-x;
+  background-size: 160px 10px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 10' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L160,0 L160,4 C138,9 116,2 96,6 C76,10 54,3 34,6 C18,9 8,3 0,5 Z' fill='%23ffffff'/%3E%3C/svg%3E");
+}
+
+.xmas-celebration__burst {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.xmas-celebration__particle {
+  position: absolute;
+  opacity: 0;
+  animation: xmas-gift-burst 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.xmas-celebration__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25);
+}
+
+.xmas-celebration__title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  background: linear-gradient(90deg, #b91c1c, #d97706, #15803d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.xmas-celebration__subtitle {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  color: #334155;
+  line-height: 1.45;
+}
+
+@keyframes xmas-card-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes xmas-gift-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.35) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.05) rotate(var(--rot));
+  }
+}
+
+@keyframes xmas-backdrop-fade {
+  0%, 82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .xmas-star,
   .xmas-bulb {
     animation: none !important;
     opacity: 0.6;
+  }
+
+  .xmas-celebration,
+  .xmas-celebration-backdrop,
+  .xmas-celebration__particle {
+    animation: none !important;
+  }
+
+  .xmas-celebration__particle {
+    display: none;
   }
 
   .xmas-snow-canvas {

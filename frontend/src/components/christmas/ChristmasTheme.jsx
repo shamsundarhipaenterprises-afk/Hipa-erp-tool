@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useAuth } from '../../hooks/useAuth'
 import { CHRISTMAS_THEME_ENABLED } from './christmasConfig'
 import './christmas.css'
 
@@ -47,6 +48,7 @@ function createFlake(width, height, randomY = false) {
  * Respects prefers-reduced-motion and cleans up all timers/listeners on unmount.
  */
 export default function ChristmasTheme() {
+  const { user } = useAuth()
   const canvasRef = useRef(null)
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -141,6 +143,9 @@ export default function ChristmasTheme() {
 
   if (!CHRISTMAS_THEME_ENABLED) return null
 
+  const rawName = (user?.name || user?.username || '').trim()
+  const greeting = rawName ? `Merry Christmas, ${rawName}` : 'Merry Christmas'
+
   return (
     <>
       <div className="xmas-atmosphere" aria-hidden="true">
@@ -162,7 +167,7 @@ export default function ChristmasTheme() {
         <span className="xmas-greeting__star">
           <StarIcon size={13} />
         </span>
-        <span>Merry Christmas</span>
+        <span>{greeting}</span>
       </div>
 
       {!reducedMotion && <canvas ref={canvasRef} className="xmas-snow-canvas" aria-hidden="true" />}

@@ -2,6 +2,8 @@ import { Clock, LogIn, LogOut, MapPin } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { attendanceApi } from '../../../api/attendanceApi'
 import Badge from '../../../components/common/Badge'
+import ChristmasCelebration from '../../../components/christmas/ChristmasCelebration'
+import { CHRISTMAS_THEME_ENABLED } from '../../../components/christmas/christmasConfig'
 import Button from '../../../components/common/Button'
 import Card from '../../../components/common/Card'
 import ConfirmDialog from '../../../components/common/ConfirmDialog'
@@ -34,6 +36,7 @@ export default function TodayPanel() {
   const [busy, setBusy] = useState(false)
   const [locating, setLocating] = useState(false)
   const [confirmingOut, setConfirmingOut] = useState(false) // check-out always asks first: it can't be undone
+  const [celebrate, setCelebrate] = useState(null)
   const s = status.data
   const reload = status.reload
 
@@ -63,6 +66,7 @@ export default function TodayPanel() {
       status.setData(received(next))
       setHistoryKey((k) => k + 1)
       toast.success(kind === 'in' ? `Checked in at ${clock(next.record?.check_in_at)}` : `Checked out at ${clock(next.record?.check_out_at)}`)
+      if (CHRISTMAS_THEME_ENABLED) setCelebrate(kind)
     } catch (err) {
       toast.error(err.message)
       status.reload()
@@ -140,13 +144,13 @@ export default function TodayPanel() {
             </dl>
             <div className="attendance-actions">
               {s.can_check_out ? (
-                <Button icon={LogOut} size="lg" onClick={() => setConfirmingOut(true)} loading={busy}>Check Out / Logout</Button>
+                <Button className={CHRISTMAS_THEME_ENABLED ? 'xmas-btn-snow' : undefined} icon={LogOut} size="lg" onClick={() => setConfirmingOut(true)} loading={busy}>Check Out / Logout</Button>
               ) : s.can_check_in ? (
-                <Button icon={LogIn} size="lg" onClick={() => act('in')} loading={busy}>{checkInLabel}</Button>
+                <Button className={CHRISTMAS_THEME_ENABLED ? 'xmas-btn-snow' : undefined} icon={LogIn} size="lg" onClick={() => act('in')} loading={busy}>{checkInLabel}</Button>
               ) : r && !completed ? (
-                <Button icon={LogOut} size="lg" disabled>Check Out / Logout</Button>
+                <Button className={CHRISTMAS_THEME_ENABLED ? 'xmas-btn-snow' : undefined} icon={LogOut} size="lg" disabled>Check Out / Logout</Button>
               ) : !r ? (
-                <Button icon={LogIn} size="lg" disabled>Check In</Button>
+                <Button className={CHRISTMAS_THEME_ENABLED ? 'xmas-btn-snow' : undefined} icon={LogIn} size="lg" disabled>Check In</Button>
               ) : null}
               {locating && <small className="muted attendance-location-note"><MapPin size={14} aria-hidden /> Getting your location…</small>}
               {!locating && (s.can_check_in || s.can_check_out) && s.location_required && (
@@ -197,6 +201,7 @@ export default function TodayPanel() {
         confirmLabel="Yes, Check Out"
         cancelLabel="No, Stay Checked In"
       />
+      <ChristmasCelebration open={Boolean(celebrate)} kind={celebrate} name={s?.employee?.name} onClose={() => setCelebrate(null)} />
     </div>
   )
 }
